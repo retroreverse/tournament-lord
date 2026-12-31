@@ -5,11 +5,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / 'src'
-BC = Path(os.environ.get('BC5_DIR', Path.home().joinpath('agent/dedos/research/nt-gsbl/toolchain/BC5')))
-SDK = Path(os.environ.get('WG3_LIB', Path.home().joinpath('agent/dedos/research/elwynor-rebuilds/ezeglobs/build/nt-sdk')))
-INC = Path(os.environ.get('WG3_INC', Path.home().joinpath('agent/dedos/reconstructions/lord-nt-decomp/vendor/inc')))
-FAKETIME = Path(os.environ.get('FAKETIME_LIB', Path.home().joinpath('agent/dedos/research/elwynor-rebuilds/ezedmpst/classic/EZEDMPST/libfaketime.so.1')))
-NT_REF = Path(os.environ.get('NT_REF_DLL', Path.home().joinpath('agent/dedos/research/nextgen-bbs/linux-live/byo-all/lord/RTSLORD.DLL')))
+BC = Path(os.environ.get('BC5_DIR', Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/nt-gsbl/toolchain/BC5'))
+SDK = Path(os.environ.get('WG3_LIB', Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/elwynor-rebuilds/ezeglobs/build/nt-sdk'))
+INC = Path(os.environ.get('WG3_INC', Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'reconstructions/lord-nt-decomp/vendor/inc'))
+FAKETIME = Path(os.environ.get('FAKETIME_LIB', Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/elwynor-rebuilds/ezedmpst/classic/EZEDMPST/libfaketime.so.1'))
+NT_REF = Path(os.environ.get('NT_REF_DLL', Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/nextgen-bbs/linux-live/byo-all/lord/RTSLORD.DLL'))
 UNITS = ['RTSLORD', 'RTSLORD2', 'RTSLORD3']
 CFLAGS = ['-c', '-P-', '-w-', '-DGCWINNT', '-DSTATIC=', '-3', '-Od', '-k-', '-a4', '-d', '-K']
 

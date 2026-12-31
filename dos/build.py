@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / 'src'
-KIT = Path(os.environ.get('WG2_KIT', Path.home().joinpath('agent/dedos/research/wg200-patches')))
+KIT = Path(os.environ.get('WG2_KIT', Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/wg200-patches'))
 DOS_ZIP = Path(os.environ.get('DOS_REF_ZIP', Path.home().joinpath(
     'Claude/ibw/bbs/software/MAJORBBS-WORLDGROUP/2 Modules/Games/Tournament LORD/Tournament LORD 1.26 DOS.zip')))
 UNITS = ['RTSLORD', 'RTSLORD2', 'RTSLORD3']
