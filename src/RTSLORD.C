@@ -86,7 +86,7 @@ char *lord_date = "02/06/97"; /* ds5:0000  build date text           */
 char* lord_date = "07/05/97"; /* ds5:0000  build date text           */
 #endif
 
-struct module lord_module = {
+struct module lord_module = { /* callbacks and description registered with the host */
     /* ds5:0004  module interface block     */
     "",                              /*   name, from RTSLORD.MDF at init     */
     game_logon_routine,              /*   user logon supplemental routine    */
@@ -189,6 +189,8 @@ a C string.  The text is copied from src, then cut off after len
 characters.  Returns dst.  Callers pass the record's length byte as len
 and the address of the characters that follow it as src.
 */
+/* Copy a length-delimited Pascal string into the caller's NUL-terminated
+ * buffer. */
 char *pascal_to_c_string(           /* Pascal string to C string            */
                          char *dst, /*   buffer that receives the text      */
 #else
@@ -199,6 +201,8 @@ a C string.  The text is copied from src, then cut off after len
 characters.  Returns dst.  Callers pass the record's length byte as len
 and the address of the characters that follow it as src.
 */
+/* Copy a length-delimited Pascal string into the caller's NUL-terminated
+ * buffer. */
 char* pascal_to_c_string(           /* Pascal string to C string            */
                          char* dst, /*   buffer that receives the text      */
 #endif
@@ -224,6 +228,8 @@ widened by the number of characters the codes occupy.  The result is
 built in a work buffer, passed through the colour-code translator and
 returned.
 */
+/* Pad or trim a display column by visible width, then translate colour
+ * codes. */
 char *pad_colored_text(            /* pad text to a visible width          */
                        char *text, /*   text, may hold colour codes        */
 #else
@@ -235,6 +241,8 @@ widened by the number of characters the codes occupy.  The result is
 built in a work buffer, passed through the colour-code translator and
 returned.
 */
+/* Pad or trim a display column by visible width, then translate colour
+ * codes. */
 char* pad_colored_text(            /* pad text to a visible width          */
                        char* text, /*   text, may hold colour codes        */
 #endif
@@ -289,6 +297,8 @@ account (the count minus one), acct_cnt as the number of accounts
 with a name; both are -1 when there is no PLAYER.DAT.
 */
 #endif
+/* Load PLAYER.DAT into the player list, preferring live records for online
+ * accounts. */
 void load_player_file(void) /* load PLAYER.DAT into the list        */
 {
 #ifdef GCWINNT
@@ -300,15 +310,15 @@ void load_player_file(void) /* load PLAYER.DAT into the list        */
     char buf[30];
     char path[80], bakpath[80];
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
   volatile int cnt; /* (sic) counts records copied, never read; written
                        volatile only so the compiler keeps the
                        counter the original code increments */
-  FILE* bakfp;
-  long recsz;
-  struct chan rec;
-  char buf[30];
-  char path[80], bakpath[80];
+  FILE* bakfp; /* backup file stream */
+  long recsz; /* record size in bytes */
+  struct chan rec; /* record buffer */
+  char buf[30]; /* buffer used while loading player records */
+  char path[80], bakpath[80]; /* pathname used for the file operation */
 #endif
 
 #ifdef GCWINNT
@@ -578,6 +588,7 @@ it can be opened, 0 when it cannot.  (sic) The file pointer is closed
 even when the open failed.
 */
 #endif
+/* Tests whether a file exists by opening it for reading. */
 char file_exists(            /* does the file exist?                 */
 #ifdef GCWINNT
                  char *path) /*   file name                          */
@@ -586,9 +597,9 @@ char file_exists(            /* does the file exist?                 */
 #endif
 {
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
 
   fp = fopen(path, "rb");
@@ -617,6 +628,7 @@ that the list agrees with it.  With trace set it reports the copy
 on the sysop's screen.
 */
 #endif
+/* Refresh the player list entry from the current channel's live record. */
 void refresh_list_from_chan_a(void) /* update the list from channel A       */
 {
   /* copy the figures that the lists show into the list entry */
@@ -654,6 +666,8 @@ one, and the buffer is reversed.  A number of fewer than four digits is
 returned as it is.  (sic) The result lives in the function's own stack
 frame and is only good until the next call.
 */
+/* Formats a number with a comma between each group of three digits (1234567
+ * becomes 1,234,567). */
 char *format_with_commas(          /* number with thousands commas         */
 #else
 /*
@@ -664,6 +678,8 @@ one, and the buffer is reversed.  A number of fewer than four digits is
 returned as it is.  (sic) The result lives in the function's own stack
 frame and is only good until the next call.
 */
+/* Formats a number with a comma between each group of three digits (1234567
+ * becomes 1,234,567). */
 char* format_with_commas(          /* number with thousands commas         */
 #endif
                          long num) /*   the number                         */
@@ -675,7 +691,7 @@ char* format_with_commas(          /* number with thousands commas         */
   int i, grp, done;
 #endif
   char tmp[30];
-  char out[30];
+  char out[30]; /* formatted number containing thousands separators */
 
   /* a number of fewer than four digits needs no commas */
   done = 0;
@@ -719,6 +735,7 @@ whose number is kept in the player record at +0x277.  The record at
 current player's account number (+0x22D), not the one that was copied.
 */
 #endif
+/* Refresh the player list entry from the secondary channel's record. */
 void refresh_list_from_chan_b(void) /* update the list from channel B       */
 {
   /* copy the figures that the lists show into the list entry */
@@ -756,6 +773,7 @@ Points chan_a (the module's record for this user's channel) and curplr
 (the player block entry for this channel) at the current user.
 */
 #endif
+/* Select the channel and player records used to handle the current caller. */
 void select_current_user(void) /* select the current user's records    */
 {
   chan_a = chan_base_a + usrnum;
@@ -785,19 +803,20 @@ record (+0x22D), the names go into the list and the player's name
 fields, and the list entry is refreshed (refresh_list_from_chan_a).
 */
 #endif
+/* Adds the current user's record (chan_a) to PLAYER.DAT and the list. */
 void add_player_account(void) /* add the current account              */
 {
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
-  long recsz;
+  long recsz; /* record size in bytes */
   int i;
-  long pos;
-  int slot;
-  char buf[100];
-  char path[80];
+  long pos; /* byte offset of the new account in the file */
+  int slot; /* index of the selected slot */
+  char buf[100]; /* character name converted from the stored Pascal string */
+  char path[80]; /* pathname used for the file operation */
 
   /* one more named account will exist when this call is done */
   acct_cnt++;
@@ -886,16 +905,17 @@ number beyond the last known account is refused with an error line on
 the sysop's screen.  Does nothing when PLAYER.DAT is missing.
 */
 #endif
+/* Save the current channel's player record in its PLAYER.DAT slot. */
 STATIC void save_player_record(void) /* save the current account             */
 {
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
-  long recsz;
-  long pos;
-  char path[80];
+  long recsz; /* record size in bytes */
+  long pos; /* byte offset of the current player's record */
+  char path[80]; /* pathname used for the file operation */
 
   select_current_user();
   if (curplr->acct > last_acct) {
@@ -939,14 +959,16 @@ sysop editor changes later.  (sic) The
 failed open is followed by an fclose of the null pointer.
 */
 #endif
+/* Loads the sysop configuration (LORDCFG.DAT, the record lordcfg) when the
+ * module starts. */
 STATIC void load_config_file(void) /* load or create LORDCFG.DAT           */
 {
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
-  char path[80];
+  char path[80]; /* pathname used for the file operation */
 
   sprintf(path, "RTSLORD%s\\LORDCFG.DAT", "");
   fp = fopen(path, "rb");
@@ -1042,6 +1064,7 @@ the module's name) is appended to MPSCLUNC.DAT, which is opened for
 reading and writing or, when it does not exist yet, created.  Without
 that other module nothing happens.  Called once from init__rtslord.
 */
+/* Registers the game with the main-menu list of another module. */
 STATIC void
 register_in_mpsclunc(                /* add the game to MPSCLUNC.DAT         */
                      int modnum_arg, /*   module number from register_module */
@@ -1091,10 +1114,11 @@ channel) and two arrays of channel records (0xEC bytes per channel),
 clears the list of players and loads PLAYER.DAT and LORDCFG.DAT.
 */
 #endif
+/* Initialize the game and register its callbacks with the BBS host. */
 void EXPORT init__rtslord(void) {
-  int pick;
-  long modl;
-  long now_t;
+  int pick; /* selected menu or table entry */
+  long modl; /* host module descriptor */
+  long now_t; /* current time for the operation */
   char buf[200];
 
   /* version 1.26, shown by the statistics screen */
@@ -1178,6 +1202,7 @@ fields that hold a Pascal string are filled with it (the length goes
 into the byte in front of the text).
 */
 #endif
+/* Copy a string to the caller's buffer and return its length. */
 int copy_text_return_len(           /* copy a text, return its length       */
 #ifdef GCWINNT
                          char *dst, /*   buffer that receives the text      */
@@ -1216,6 +1241,7 @@ and leaves the user at the state that follows the title.  Returns 1 when
 the module takes the user, 0 when it does not.
 */
 #endif
+/* Handle the host logon callback and initialize the player's game state. */
 int game_logon_routine(void) /* logon routine (lonrou)               */
 {
 #ifdef GCWINNT
@@ -1223,9 +1249,9 @@ int game_logon_routine(void) /* logon routine (lonrou)               */
 #else
   long cnt;
 #endif
-  char text[300];
-  char days[20];
-  char plrs[20];
+  char text[300]; /* formatted logon notice */
+  char days[20]; /* number of days used in the logon notice */
+  char plrs[20]; /* player record being inspected */
   char bar[200];
 
   /* this channel's records; no account is attached yet */
@@ -1334,6 +1360,7 @@ this channel's records again and clears the player's name and account
 number.  Always returns 0.
 */
 #endif
+/* Handle the host logoff callback for the current caller. */
 int game_logoff_routine(void) /* logoff routine (lofrou)              */
 {
   chan_a = chan_base_a + usrnum;
@@ -1388,6 +1415,8 @@ and the caller sees a carriage return instead; in mode 3 only a
 carriage return is saved.  Returns the (possibly replaced) character.
 */
 #endif
+/* Character filter that the game installs for a channel's keystrokes (the
+ * routine rtkick/btuche hands each input character to). */
 char filter_keystroke(          /* keystroke filter                     */
                       int chan, /*   channel number                     */
                       int c)    /*   character typed                    */
@@ -1448,6 +1477,7 @@ configuration, today's time of day as the time stamp and so on) and
 clears every other figure.  The record is the sizeof(struct chan)-byte one of
 PLAYER.DAT.
 */
+/* Reset a player record to new-character defaults during maintenance. */
 void set_new_player_defaults(                  /* set a record to new-player defaults  */
                              struct chan *rec) /*   record to fill */
 #else
@@ -1458,6 +1488,7 @@ configuration, today's time of day as the time stamp and so on) and
 clears every other figure.  The record is the 0xEC-byte one of
 PLAYER.DAT.
 */
+/* Reset a player record to new-character defaults during maintenance. */
 void set_new_player_defaults(/* set a record to new-player defaults  */
                              struct chan* rec) /*   record to fill */
 #endif
@@ -1587,6 +1618,7 @@ Pads or cuts a text to a width.  The text is copied to a work buffer
 (buf160d), cut off at width characters and, if it is shorter, filled up
 with spaces on the right.  Returns the work buffer.
 */
+/* Pads or cuts a text to a width. */
 STATIC char *pad_text_to_width(            /* cut or pad a text to a width         */
                                char *text, /*   text */
 #else
@@ -1595,6 +1627,7 @@ Pads or cuts a text to a width.  The text is copied to a work buffer
 (buf160d), cut off at width characters and, if it is shorter, filled up
 with spaces on the right.  Returns the work buffer.
 */
+/* Pads or cuts a text to a width. */
 STATIC char* pad_text_to_width(/* cut or pad a text to a width         */
                                char* text, /*   text */
 #endif
@@ -1623,6 +1656,7 @@ after it are dropped (a back-quote followed by 'r' takes one more
 character with it); every other character is appended to the work
 buffer buf140f, which is returned.
 */
+/* Strips the colour codes from a text. */
 char *strip_color_codes(            /* text without colour codes            */
                         char *text) /*   text, may hold colour codes        */
 #else
@@ -1632,6 +1666,7 @@ after it are dropped (a back-quote followed by 'r' takes one more
 character with it); every other character is appended to the work
 buffer buf140f, which is returned.
 */
+/* Strips the colour codes from a text. */
 char* strip_color_codes(            /* text without colour codes            */
                         char* text) /*   text, may hold colour codes        */
 #endif
@@ -1679,6 +1714,7 @@ caller is told the file is finished (return 0); returns 1 when a page
 has been shown and more follows.
 */
 #endif
+/* Show a help or story text file to the current player a page at a time. */
 int show_text_file_page(             /* show a text file page by page        */
 #ifdef GCWINNT
                         char *fname) /*   name of the file                   */
@@ -1687,13 +1723,13 @@ int show_text_file_page(             /* show a text file page by page        */
 #endif
 {
 #ifdef GCWINNT
-  FILE *fp;
-  char ask;
+  FILE *fp; /* open stream for this operation */
+  char ask; /* pagination prompt identifier */
 #else
-  FILE* fp;
-  int ask;
+  FILE* fp; /* open stream for this operation */
+  int ask; /* pagination prompt identifier */
 #endif
-  char line[500];
+  char line[500]; /* one line of text being read or formatted */
 
   /* reset the page state and open the file */
   file_line = 0;
@@ -1827,6 +1863,8 @@ missing file gives a message and the value 2; the end of the file removes
 the question file and gives 0; a page that was shown and has more to come
 gives 1 (the player is left at the "more" prompt).
 */
+/* Show one page of a question file, the text files of the game that ask the
+ * player something. */
 STATIC int show_question_page(             /* show a page of a question file       */
                               char *fname) /*   name of the file */
 #else
@@ -1846,17 +1884,19 @@ missing file gives a message and the value 2; the end of the file removes
 the question file and gives 0; a page that was shown and has more to come
 gives 1 (the player is left at the "more" prompt).
 */
+/* Show one page of a question file, the text files of the game that ask the
+ * player something. */
 STATIC int show_question_page(/* show a page of a question file       */
                               char* fname) /*   name of the file */
 #endif
 {
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
-  char line[500];
-  char path[60];
+  char line[500]; /* one line of text being read or formatted */
+  char path[60]; /* pathname used for the file operation */
 
   /* reset the page state and open the file */
   file_line = 0;
@@ -2013,14 +2053,16 @@ Writes the configuration record (lordcfg, 0x104B bytes) to LORDCFG.DAT,
 replacing the file.  Called by the new-day routine, and from RTSLORD2.
 */
 #endif
+/* Write the configuration record (lordcfg, 0x104B bytes) to LORDCFG.DAT,
+ * replacing the file. */
 void save_config_file(void) /* write LORDCFG.DAT                    */
 {
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
-  char path[80];
+  char path[80]; /* pathname used for the file operation */
 
   sprintf(path, "RTSLORD%s\\LORDCFG.DAT", "");
   fp = fopen(path, "wb");
@@ -2045,9 +2087,11 @@ LOGNOW.TXT.  Called by the new-day routine and from RTSLORD2 and
 RTSLORD3.
 */
 #endif
+/* Append one separator line (a row of coloured dashes) to the log file
+ * LOGNOW.TXT. */
 void log_separator_line(void) /* add a separator to LOGNOW.TXT        */
 {
-  char path[80];
+  char path[80]; /* pathname used for the file operation */
 
   sprintf(path, "RTSLORD%s\\LOGNOW.TXT", "");
   append_text_to_file(
@@ -2086,6 +2130,7 @@ removed) is longer than two characters and whose account number (+0x22D)
 is the given one.  The record last examined stays in othplr and othusn.
 Returns 1 when such a player is online, else 0.
 */
+/* Find the online player with the requested game account number. */
 char find_player_by_account(             /* is this account online?              */
                             int acct_no) /*   account number to look for */
 #else
@@ -2095,6 +2140,7 @@ removed) is longer than two characters and whose account number (+0x22D)
 is the given one.  The record last examined stays in othplr and othusn.
 Returns 1 when such a player is online, else 0.
 */
+/* Find the online player with the requested game account number. */
 int find_player_by_account(/* is this account online?              */
                            int acct_no) /*   account number to look for */
 #endif
@@ -2125,6 +2171,7 @@ account number of the record (+0x277) and only looks at records whose flag
 at +0x262 is set.  When no channel matches, the current user's record is
 selected again (select_current_user) before 0 is returned.
 */
+/* Find the live record for the current player's partner. */
 char find_player_by_partner(             /* is the partner online?               */
                             int acct_no) /*   account number to look for */
 #else
@@ -2134,6 +2181,7 @@ account number of the record (+0x277) and only looks at records whose flag
 at +0x262 is set.  When no channel matches, the current user's record is
 selected again (select_current_user) before 0 is returned.
 */
+/* Find the live record for the current player's partner. */
 int find_player_by_partner(/* is the partner online?               */
                            int acct_no) /*   account number to look for */
 #endif
@@ -2197,19 +2245,20 @@ as the target, the player file is reloaded and the daily news screen is
 rebuilt.
 */
 #endif
+/* Rotate the daily logs and perform the scheduled player-file maintenance. */
 STATIC void new_day_rotation(void) /* rotate the logs and the player file  */
 {
   int i;
-  int pick;
+  int pick; /* selected menu or table entry */
 #ifdef GCWINNT
-  FILE *fin;
-  FILE *fout;
+  FILE *fin; /* input stream */
+  FILE *fout; /* output stream */
 #else
-  FILE* fin;
-  FILE* fout;
+  FILE* fin; /* input stream */
+  FILE* fout; /* output stream */
 #endif
-  long recsz;
-  char oldpath[80], newpath[80];
+  long recsz; /* record size in bytes */
+  char oldpath[80], newpath[80]; /* pathname of the source file */
 
   /* has the day changed since the configuration was last stored? */
   load_config_file();
@@ -2367,6 +2416,7 @@ that the next prf() starts afresh (outprf, then clrprf).  Called 13 times
 after a screen or a line of text.
 */
 #endif
+/* Send the queued text to the current channel and clear the print buffer. */
 void flush_output(          /* send and clear the output buffer     */
                   int unum) /*   channel to send to                 */
 {
@@ -2401,6 +2451,8 @@ player is told that it is not their turn; 'Y' calls 2:7138, then 'S' or
 the prompt, 2:D645).  Always returns 1.
 */
 #endif
+/* Handles a player's turn in a two-player scene (the partner is found by
+ * the second account number of the record, +0x277). */
 STATIC int turn_notice(void) /* handle the partner's turn            */
 {
   /* sub-state of the scene, then look for the partner */
@@ -2476,11 +2528,12 @@ skills) are listed when non-zero, and the prompt message ends the screen
 with the player's list-entry name.
 */
 #endif
+/* Show the current fighter's gold and remaining special skill uses. */
 void show_own_fight_status(void) /* show gold and special skill uses     */
 {
   long val;
-  char gold[20], bank[20];
-  char line[200];
+  char gold[20], bank[20]; /* gold involved in the transaction or award */
+  char line[200]; /* one line of text being read or formatted */
 
   /* the two figures with thousands separators */
   val = chan_a->hit_points;
@@ -2549,12 +2602,13 @@ listed when non-zero, and the prompt message ends the screen with the
 current player's text field (+0x3BE).
 */
 #endif
+/* Show the other fighter's status using the opponent's channel record. */
 STATIC void show_opponent_fight_status(
     void) /* show gold and special skill uses     */
 {
   long val;
-  char gold[20], bank[20];
-  char line[200];
+  char gold[20], bank[20]; /* gold involved in the transaction or award */
+  char line[200]; /* one line of text being read or formatted */
 
   /* the two figures with thousands separators */
   val = chan_b->hit_points;
@@ -2602,6 +2656,7 @@ calls (27 callers).  A back-quote and one character select a colour,
 "r" and a digit after the back-quote a background colour; any other
 character is copied as it is.
 */
+/* Translate inline colour codes to ANSI in the first shared output buffer. */
 char *colour_to_ansi_buf1(            /* translate colour codes, buf 1   */
                           char *text) /*   text with colour codes             */
 #else
@@ -2612,6 +2667,7 @@ calls (27 callers).  A back-quote and one character select a colour,
 "r" and a digit after the back-quote a background colour; any other
 character is copied as it is.
 */
+/* Translate inline colour codes to ANSI in the first shared output buffer. */
 char* colour_to_ansi_buf1(            /* translate colour codes, buf 1   */
                           char* text) /*   text with colour codes             */
 #endif
@@ -2726,6 +2782,8 @@ Same translation as the first colour-code translator (2:2F86), with the
 same table of 26 codes, but built in a second 255-byte buffer of its
 own and called from 8 places.
 */
+/* Translate inline colour codes using the second shared buffer to preserve
+ * the first. */
 char *colour_to_ansi_buf2(            /* translate colour codes, buf 2   */
                           char *text) /*   text with colour codes             */
 #else
@@ -2734,6 +2792,8 @@ Same translation as the first colour-code translator (2:2F86), with the
 same table of 26 codes, but built in a second 255-byte buffer of its
 own and called from 8 places.
 */
+/* Translate inline colour codes using the second shared buffer to preserve
+ * the first. */
 char* colour_to_ansi_buf2(            /* translate colour codes, buf 2   */
                           char* text) /*   text with colour codes             */
 #endif
@@ -2863,6 +2923,7 @@ revives the player.  It then tells the cases apart by the opponent
 opponent's strength in +0x251) and by the player's own hit points.
 */
 #endif
+/* The end of a fight. */
 int resolve_fight_outcome(void) {
   long bal;         /* long handed to format_with_commas    */
   int rc;           /* result of the press statement        */
@@ -3280,6 +3341,7 @@ taken off the hit points at chan_a +0x48; zero or less gives the miss
 message MISSED.
 */
 #endif
+/* The opponent strikes back in a fight. */
 void monster_hits_back(void) {
   char his[10];     /* "its", "his" or "her"                */
   long result;      /* damage after defence                 */
@@ -3441,6 +3503,7 @@ the jumps into the strike code (strike_lands, strike_done, monsters_turn,
 escape) are real gotos of the original.
 */
 #endif
+/* Dispatch a combat keystroke for the player whose turn it is. */
 int fight_round_key_command(void) /* fight round: key of a fighter        */
 {
   long strike;     /* strength of the strike           */
@@ -4295,6 +4358,7 @@ word +0x235 = 73, +0x27F = 5, +0x3BC = 2), with the chosen account
 (+0x277) and the pending mail number (+0x281) cleared to -1.
 */
 #endif
+/* Prompt for a full or partial character name. */
 void prompt_for_player_name(void) /* ask for a player name                */
 {
   prfmsg(GNAME);
@@ -4338,9 +4402,11 @@ the call for the level).  Most arms hand control to the screen routine
 that follows and return 1.
 */
 #endif
+/* The one-key command handler of the Town Square, the key being the first
+ * character of the input buffer (buf9c12). */
 STATIC int town_square_extra_commands(void) /* Town Square key commands */
 {
-  int pick;
+  int pick; /* selected menu or table entry */
 #ifdef GCWINNT
   char unused[8];
 #endif
@@ -4552,6 +4618,8 @@ byte +0x9B is set (the innkeeper offers a free night), and 0 is
 returned; any other key returns 1.
 */
 #endif
+/* The answer to the question whether the player quits for the night to the
+ * fields (message 140). */
 STATIC int quit_to_fields_answer(void) /* answer to the quit-to-fields prompt */
 {
   /* N */
@@ -4605,17 +4673,18 @@ strings, "Nobody", "Male" or "Female", "Yes!" or "No!", "Alive" or
 in the order of its fields.
 */
 #endif
+/* Display the operator's editing screen for the selected player. */
 void show_sysop_player_edit(void) /* show the sysop player edit screen    */
 {
   long val;
-  char married[10], fights[10], pfights[10], attack[10], defence[10];
-  char charm[10], gems[10], laid[10], lastday[10], today[10];
-  char heroic[10], horse[10], class[10], children[10];
-  char hp[20], hpmax[20], gold[20], bank[20], weapon[20], armour[20];
-  char acct[20], status[20], exper[20];
-  char bbsname[80];
-  char gender[20];
-  char deathk[12], thief[12], mystic[12];
+  char married[10], fights[10], pfights[10], attack[10], defence[10]; /* whether the character has a spouse */
+  char charm[10], gems[10], laid[10], lastday[10], today[10]; /* charm value shown to the operator */
+  char heroic[10], horse[10], class[10], children[10]; /* heroic skill shown to the operator */
+  char hp[20], hpmax[20], gold[20], bank[20], weapon[20], armour[20]; /* hit points used in the calculation */
+  char acct[20], status[20], exper[20]; /* game account number being processed */
+  char bbsname[80]; /* BBS login name on the player-edit screen */
+  char gender[20]; /* gender text shown to the operator */
+  char deathk[12], thief[12], mystic[12]; /* Death Knight skill shown to the operator */
 
   /* hit points and the figures that follow */
   val = chan_b->hit_points;
@@ -4713,6 +4782,8 @@ everybody) and sets the player record to wait for it: +0x3BC = 2 and
 +0x241 = 1.
 */
 #endif
+/* Send the prompt of message 50 (the player is asked what to scream to
+ * everybody) and sets the player record to wait for it. */
 STATIC void prompt_for_scream(void) /* ask what to scream                   */
 {
   prfmsg(LORDGLOB);
@@ -4753,11 +4824,12 @@ with the second-screen flag set (+0x3BA) ends the session with the input
 mask (btumil) and the header message (116, "Enter message now").
 */
 #endif
+/* Handle text entry for announcements and mail. */
 int message_text_input(void) /* announcement and mail input          */
 {
-  char line[400];
-  char path[80];
-  char text[400];
+  char line[400]; /* one line of text being read or formatted */
+  char path[80]; /* pathname used for the file operation */
+  char text[400]; /* message text being assembled for delivery */
 #ifdef GCWINNT
   do {
 #endif
@@ -4980,13 +5052,14 @@ to set the substate and call the hot-key menu reader.  Then:
 Returns 1, or what the main menu returns.
 */
 #endif
+/* IGM manager screen (message substate 0xFC). */
 int igm_manager_command(void) {
 #ifdef GCWINNT
-  FILE *fp;
-  char path[100], line[520], name[20];
+  FILE *fp; /* open stream for this operation */
+  char path[100], line[520], name[20]; /* pathname used for the file operation */
 #else
-  FILE* fp;
-  char path[100], line[500], name[20];
+  FILE* fp; /* open stream for this operation */
+  char path[100], line[500], name[20]; /* pathname used for the file operation */
 #endif
 
   /* the IGM manager substate, then the hot-key menu reader */
@@ -5369,12 +5442,14 @@ and the space bar; most keys hand control to the screen routine that
 follows and return 1.
 */
 #endif
+/* Main menu of the game and its key commands, the key being the first
+ * character of the input buffer (buf9c12). */
 int main_menu_command(void) {
-  char cfg_text[10];
+  char cfg_text[10]; /* configuration field as text */
   char tmp_path[200];
-  char line_text[200];
-  char number_text[16];
-  char status_text[300];
+  char line_text[200]; /* assembled line for the main menu */
+  char number_text[16]; /* numeric value formatted for display */
+  char status_text[300]; /* formatted player status for the menu */
 #ifdef GCWINNT
 
   (void)buf9c12;
@@ -5720,6 +5795,7 @@ Clears the screen (message 13), calls the routine at 2:B1D6, sets the
 flag at +0x239 and puts the player in state 4.
 */
 #endif
+/* Clear the display and put the player into the main-menu state. */
 STATIC int clear_and_show_menu(void) {
   prfmsg(CLEAR);
   show_status_with_skills();
@@ -5771,21 +5847,22 @@ already entered today (+0x81 equal to the day) is sent on to the next
 screen at once.
 */
 #endif
+/* Daily entry into the realm. */
 STATIC int daily_entry_to_realm(void) {
-  int now_t;
+  int now_t; /* current time for the operation */
 #ifdef GCWINNT
-  char *tm;
+  char *tm; /* formatted time of day returned by the host */
 #else
-  char* tm;
+  char* tm; /* formatted time of day returned by the host */
 #endif
-  char hhmm[10];
-  char baby[8];
-  char clock_text[10];
+  char hhmm[10]; /* current time formatted for display */
+  char baby[8]; /* child description for the birth announcement */
+  char clock_text[10]; /* formatted clock value */
   long val;
-  char spouse[50];
-  char mail_path[70];
-  char news[120];
-  char amount[20];
+  char spouse[50]; /* name of the player's spouse */
+  char mail_path[70]; /* pathname of the recipient's mail file */
+  char news[120]; /* text of the news entry */
+  char amount[20]; /* amount entered or applied */
 
   /* build the clock text "H:MM" from the time of day */
   now_t = now();
@@ -6059,11 +6136,12 @@ the matching message and the question again.  A good name is copied to
 the channel record (name, user-id) and the next screen is started.
 */
 #endif
+/* Ask for the name of a new player, or checks the name that was typed. */
 STATIC int new_player_name_entry(void) {
   int i;
-  char clean_in[100];
-  char clean_old[100];
-  char clean_new[100];
+  char clean_in[100]; /* copy of the input prepared for matching */
+  char clean_old[100]; /* search text after applying the filter */
+  char clean_new[100]; /* replacement text after applying the filter */
 
   /* first call: show the prompt and wait for the name */
   if (curplr->draw_screen == 1) {
@@ -6156,6 +6234,7 @@ and the routine at 2:90D5).  N or Q: the mask is cleared and the loser
 message is shown (returns 0).
 */
 #endif
+/* Ask a new player whether to join the game. */
 STATIC int join_game_question(void) {
   /* first call: ask the new player whether to join */
   if (curplr->draw_screen == 1) {
@@ -6224,6 +6303,7 @@ the routine to continue with: 2:355F or 2:3E9D (by sex, +0xA2 = 0 or
 0xEE), the forest menu at 2:B2B0 (state 0x11B) or 2:ED58.
 */
 #endif
+/* Return to the state saved in the player record after a sub-screen. */
 STATIC int resume_saved_state(void) {
   /* back to the saved state, with the saved answer text */
   curplr->at_pause = 0;
@@ -6300,20 +6380,21 @@ and the list entry is refreshed (returns 1).  Returns 0 when the file
 is missing or the user has no record.
 */
 #endif
+/* Looks for the player of the current BBS user-id in PLAYER.DAT. */
 STATIC char find_player_by_userid(void) {
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
   int i;
 #ifdef GCWINNT
-  long size;
+  long size; /* byte length of the player data file */
 #else
-  int size;
+  int size; /* byte length of the player data file */
 #endif
-  char path[100];
-  char user_text[30];
+  char path[100]; /* pathname used for the file operation */
+  char user_text[30]; /* text entered by the player */
 
   /* the player file of the game */
   sprintf(path, "RTSLORD%s\\PLAYER.DAT", "");
@@ -6368,6 +6449,7 @@ sent at once with outprf, the current-player pointer is left on the
 last listener while the loop runs, and select_current_user puts it
 back at the end.
 */
+/* Jabber room: one line of chat. */
 void send_jabber_message(              /* one chat line to all listeners       */
                          char *text,   /*   the words spoken                   */
 #else
@@ -6386,14 +6468,15 @@ sent at once with outprf, the current-player pointer is left on the
 last listener while the loop runs, and select_current_user puts it
 back at the end.
 */
+/* Jabber room: one line of chat. */
 void send_jabber_message(            /* one chat line to all listeners       */
                          char* text, /*   the words spoken                   */
 #endif
                          int to_index) /*   list index of who is spoken to, -1
                                         */
 {
-  char name_text[150];
-  char to_text[100];
+  char name_text[150]; /* character name for the current display */
+  char to_text[100]; /* formatted chat line sent to the room */
 
   /* the speaker's name in ANSI colours */
   strcpy(name_text, colour_to_ansi_buf1(curplr->name));
@@ -6443,6 +6526,8 @@ letters) in state 0xC3 who is not the current player (compared by
 account number, +0x22D) gets message BATMES with the text, sent at
 once.  The current-player pointer is restored at the end.
 */
+/* Jabber room: an action line ("battle" message BATMES) for the other
+ * players. */
 void send_action_to_others(            /* action line to the other listeners   */
                            char *text) /*   the words (translated in place) */
 #else
@@ -6455,14 +6540,16 @@ letters) in state 0xC3 who is not the current player (compared by
 account number, +0x22D) gets message BATMES with the text, sent at
 once.  The current-player pointer is restored at the end.
 */
+/* Jabber room: an action line ("battle" message BATMES) for the other
+ * players. */
 void send_action_to_others(/* action line to the other listeners   */
                            char* text) /*   the words (translated in place) */
 #endif
 {
 #ifdef GCWINNT
-  struct plyr *p;
+  struct plyr *p; /* live player record for a channel receiving the action */
 #else
-  struct plyr* p;
+  struct plyr* p; /* live player record for a channel receiving the action */
   int i;
 #endif
 
@@ -6509,6 +6596,7 @@ text is translated in place, then for each active user (the kernel's
 BATMESF followed by a call to the kernel's injoth routine.  The
 current-player pointer is restored at the end.
 */
+/* Jabber room: an action line for everybody, the speaker included. */
 void send_action_to_everyone(            /* action line to all in the room      */
                              char *text) /*   the words (translated in place) */
 #else
@@ -6520,14 +6608,15 @@ text is translated in place, then for each active user (the kernel's
 BATMESF followed by a call to the kernel's injoth routine.  The
 current-player pointer is restored at the end.
 */
+/* Jabber room: an action line for everybody, the speaker included. */
 void send_action_to_everyone(/* action line to all in the room      */
                              char* text) /*   the words (translated in place) */
 #endif
 {
 #ifdef GCWINNT
-  struct plyr *p;
+  struct plyr *p; /* live player record for a channel receiving the action */
 #else
-  struct plyr* p;
+  struct plyr* p; /* live player record for a channel receiving the action */
   int i;
 #endif
 
@@ -6599,10 +6688,11 @@ Nobody else here, or just one, gets a sentence of its own, and the
 jabber prompt (JABPRMT) follows.
 */
 #endif
+/* Jabber room: show who else is here, as one running sentence. */
 void show_jabber_room_members(void) {
-  int total;
-  int shown;
-  char names[150];
+  int total; /* number of other people counted in the room */
+  int shown; /* number of names appended to the sentence */
+  char names[150]; /* assembled list of other people in the room */
 
   total = 0;
   shown = 0;
@@ -6693,11 +6783,12 @@ points (message NOTYET with the two figures and the name text) and the
 fight loop 4B58 is entered; its result is returned.
 */
 #endif
+/* Jabber room: start a fight with another player. */
 int start_jabber_challenge(void) {
   long val;
-  char hp_a[20];
-  char hp_b[20];
-  char name_text[200];
+  char hp_a[20]; /* hit points of the current fighter */
+  char hp_b[20]; /* hit points of the other fighter */
+  char name_text[200]; /* character name for the current display */
 
   /* the opponent's record, and the challenger's record again */
   othplr = ptrblok(plrblock, curplr->foe_chan);
@@ -6851,6 +6942,7 @@ only tells the player that the attack was rethought.  Returns 1
 unless a fight routine says otherwise.
 */
 #endif
+/* Jabber room: the answer to "attack this player?" (state 0xE5). */
 STATIC int jabber_attack_answer(void) {
 #ifdef GCWINNT
   char unused[12];
@@ -7008,16 +7100,17 @@ reader.  Then, in the order the tests are made:
 Returns 1, or what the routine it hands over to returns.
 */
 #endif
+/* Handle commands on the menu for attacking other players. */
 STATIC int slaughter_menu_command(void) /* slaughter menu key commands */
 {
-  char him[10], he[10];
+  char him[10], he[10]; /* record of the selected opposing player */
   int i;
 #ifdef GCWINNT
   register int dirt_price;
 #else
-  long dirt_price;
+  long dirt_price; /* price charged for the information */
 #endif
-  char namebuf[100], tmppath[200], text[200], price[16];
+  char namebuf[100], tmppath[200], text[200], price[16]; /* character name buffer */
 #ifdef GCWINNT
 
   /* Preserve Borland register weighting without evaluating locals. */
@@ -7250,6 +7343,7 @@ IGM that is loaded: its name, its module number and one more.  The steps:
 Returns 1 on every other path.
 */
 #endif
+/* Handle the Other Places menu and launch the selected in-game module. */
 STATIC int other_places_command(void) /* other places menu and IGM launcher   */
 {
 #ifdef GCWINNT
@@ -7259,10 +7353,10 @@ STATIC int other_places_command(void) /* other places menu and IGM launcher   */
     long count, pick;
     char path[100], tmp[20], line[500], igm[20];
 #else
-  FILE* fp;
-  long num;
-  long count, pick;
-  char path[100], tmp[20], line[500], igm[20];
+  FILE* fp; /* open stream for this operation */
+  long num; /* selected menu number */
+  long count, pick; /* number of matching entries */
+  char path[100], tmp[20], line[500], igm[20]; /* pathname used for the file operation */
 #endif
 
 #ifdef GCWINNT
@@ -7532,13 +7626,13 @@ Import the NT text accounts into PLAYER.DAT, converting each record field.
 Returns 0 after closing both files and removing CONVERT.TXT; updates file_line.
 */
 STATIC int convert_player_records(void) {
-  FILE *out;
-  FILE *fp;
-  long recsz;
-  char line[500];
-  char path[70];
-  char outpath[70];
-  struct chan rec;
+  FILE *out; /* stream receiving the converted player records */
+  FILE *fp; /* open stream for this operation */
+  long recsz; /* record size in bytes */
+  char line[500]; /* one line of text being read or formatted */
+  char path[70]; /* pathname used for the file operation */
+  char outpath[70]; /* pathname of the output file */
+  struct chan rec; /* record buffer */
 
   file_line = 0;
   buf9c12[0] = 0;
@@ -7732,12 +7826,13 @@ order the routine tests:
 Returns 1, or what the routine it hands over to returns.
 */
 #endif
+/* Dispatch keystrokes at the title screen. */
 int intro_menu_command(void) /* title screen key commands            */
 {
 #ifdef GCWINNT
   long license;
 #endif
-  char text[200];
+  char text[200]; /* text assembled for the title screen */
 
   /* the screen is drawn: registration status, then the title text */
   if (curplr->draw_screen == 1) {
@@ -7969,6 +8064,7 @@ save the player and tell the others, flushes output, clears the channel
 character mode (btuchi, btutru) and turns the echo back on.  Returns 0.
 */
 #endif
+/* Process a dropped connection and take the player out of the realm. */
 int game_hangup_routine(void) /* line dropped: the player leaves      */
 {
   /* point both channel records and the player record at this user */
@@ -8006,13 +8102,15 @@ player record has no name and the sender; select_current_user restores
 the kernel's pointers afterwards.
 */
 #endif
+/* Send the line the player has just typed (the kernel's input buffer) to
+ * every other online player as a shout. */
 void bellow_to_everyone(void) /* shout the typed line to everyone     */
 {
-  int acct;
+  int acct; /* game account number being processed */
 #ifndef GCWINNT
   int i;
 #endif
-  char text[200];
+  char text[200]; /* shout prepared for broadcast to the other players */
 
   /* the sender: own account and name (colour codes translated) */
   curplr->bellow_pending = 0;
@@ -8082,6 +8180,7 @@ gets the text (colour codes translated), after a blank line unless he
 is in the Jabber Room (state 0xC3), and it is injected into his line
 (injoth).  Used for the departure line of player_leaves_realm.
 */
+/* Send one text to every other online player. */
 STATIC void announce_to_other_players(            /* text to all the other players        */
                                       char *text) /*   the line to send */
 #else
@@ -8092,6 +8191,7 @@ gets the text (colour codes translated), after a blank line unless he
 is in the Jabber Room (state 0xC3), and it is injected into his line
 (injoth).  Used for the departure line of player_leaves_realm.
 */
+/* Send one text to every other online player. */
 STATIC void announce_to_other_players(/* text to all the other players        */
                                       char* text) /*   the line to send */
 #endif
@@ -8099,7 +8199,7 @@ STATIC void announce_to_other_players(/* text to all the other players        */
 #ifdef GCWINNT
   register struct plyr *p;
 #else
-  struct plyr* p;
+  struct plyr* p; /* live player record for the receiving channel */
   int i;
 #endif
 
@@ -8174,6 +8274,7 @@ and the search state is reset (+0x247, +0x277 and +0x281 to -1, state
 +0x27B to 0x14).
 */
 #endif
+/* Looks for the player the user named. */
 STATIC void find_next_matching_name(
     void) /* next list name that matches the text */
 {
@@ -8245,10 +8346,11 @@ words, account numbers).  Finally, when the configuration record asks
 for it (+0x180), a flag bit of the kernel's user structure is cleared.
 */
 #endif
+/* The player leaves the realm (called by the hang-up routine). */
 void player_leaves_realm(void) /* save, tell the others, clear record  */
 {
-  char msg[300];
-  char path[300];
+  char msg[300]; /* departure notice sent to the realm */
+  char path[300]; /* pathname used for the file operation */
 
   if (curplr->acct > -1) {
     /* save the figures and remove the player's temporary file */
@@ -8359,24 +8461,25 @@ screen of the user's substate.  In the order it works:
 Returns 1 to stay in the game, 0 to leave it, or the screen's result.
 */
 #endif
+/* Dispatch the host's input callback to the player's active menu or prompt. */
 int game_input_routine(void) /* input routine (sttrou)               */
 {
 #ifdef GCWINNT
   char x = 0;
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
   int x = 0;
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
   long num;
   int i;
   int n;
-  int rc = 1;
-  char name[70];
+  int rc = 1; /* status returned by the active input handler */
+  char name[70]; /* character name used in the input handling path */
   char text[150];
-  char line[500];
-  char path2[80];
-  char path[80];
+  char line[500]; /* one line of text being read or formatted */
+  char path2[80]; /* second file's pathname */
+  char path[80]; /* pathname used for the file operation */
 
   /* this user's records; the key that was typed starts empty */
   setmbk(msgfp);
@@ -9221,6 +9324,7 @@ system shuts down): deletes the temporary list file IGMLIST.DAT and
 closes the module's message file.
 */
 #endif
+/* Run the module's finish-up callback when the host shuts down. */
 void game_shutdown_routine(void) /* finish-up (system shutdown) routine  */
 {
   unlink("IGMLIST.DAT");
@@ -9246,14 +9350,15 @@ buffer to that user and puts the current records back as they were.
 Always returns 1.
 */
 #endif
+/* Handle asynchronous output for a caller and restore the game prompt. */
 int redisplay_prompt_for_user(void) /* inject output into another user      */
 {
 #ifdef GCWINNT
-  struct chan *save_chan;
-  struct plyr *save_plr;
+  struct chan *save_chan; /* active channel restored after printing to the target */
+  struct plyr *save_plr; /* active player record restored after printing to the target */
 #else
-  struct chan* save_chan;
-  struct plyr* save_plr;
+  struct chan* save_chan; /* active channel restored after printing to the target */
+  struct plyr* save_plr; /* active player record restored after printing to the target */
 #endif
 
   save_chan = chan_a;
@@ -9278,6 +9383,7 @@ Reads one sizeof(struct chan)-byte record of a player file into a buffer: when t
 file exists it is opened, the record is found by its number times the
 record size, read, and the file closed.
 */
+/* Read one sizeof(struct chan)-byte record of a player file into a buffer. */
 STATIC void read_record_from_file(               /* read record number N of a file       */
                                   char *rec_buf, /*   buffer for the record */
                                   char *path,    /*   file name    */
@@ -9287,6 +9393,7 @@ Reads one 0xEC-byte record of a player file into a buffer: when the
 file exists it is opened, the record is found by its number times the
 record size, read, and the file closed.
 */
+/* Read one 0xEC-byte record of a player file into a buffer. */
 STATIC void read_record_from_file(/* read record number N of a file       */
                                   char* rec_buf, /*   buffer for the record */
                                   char* path,    /*   file name    */
@@ -9294,12 +9401,12 @@ STATIC void read_record_from_file(/* read record number N of a file       */
                                   int recno)     /*   record number     */
 {
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
-  long recsz;
-  long pos;
+  long recsz; /* record size in bytes */
+  long pos; /* byte offset of the requested record */
 
   if (file_exists(path)) {
     fp = fopen(path, "rb");
@@ -9327,6 +9434,7 @@ at a pause (+0x249 is 1, or +0x21F is above 0 while +0x23B is 0) only
 gets the pause message.  Any other prompt is shown as it is, with
 the player's name.  Output is flushed before and after.
 */
+/* Show the user the prompt the game is at, with its figures filled in. */
 void show_prompt_with_figures(          /* show the current prompt, filled in   */
 #else
 /*
@@ -9339,6 +9447,7 @@ at a pause (+0x249 is 1, or +0x21F is above 0 while +0x23B is 0) only
 gets the pause message.  Any other prompt is shown as it is, with
 the player's name.  Output is flushed before and after.
 */
+/* Show the user the prompt the game is at, with its figures filled in. */
 void show_prompt_with_figures(/* show the current prompt, filled in   */
 #endif
                               int unum) /*   user number */
@@ -9688,8 +9797,9 @@ A substate that is not listed leaves the record as it was.  Special cases:
 The shared arms are entered with goto, as the original's code is laid out.
 */
 #endif
+/* Hot-key menu reader of the game. */
 void set_menu_keys_for_state(void) {
-  char digits[100];
+  char digits[100]; /* digits of the formatted number */
   int i;
 
   if (usrptr->substt == 283) {
@@ -10012,9 +10122,10 @@ menu.  This test runs after the dispatch, so a handler can set the
 substate to 0x7D00 and have it take effect at once.
 */
 #endif
+/* Screen dispatcher of the game, the last function of the main object. */
 STATIC int dispatch_screen_by_state(void) {
-  int ret;
-  char path[80];
+  int ret; /* status returned by the selected screen handler */
+  char path[80]; /* pathname used for the file operation */
 
   /* the screens, in the order of the original's tests */
   if (usrptr->substt == 283) {

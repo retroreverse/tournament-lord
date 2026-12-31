@@ -67,6 +67,7 @@ the old terminating zero and a new zero follows it.  The text must have
 room for one more character.
 */
 #endif
+/* Append one character and restore the string's terminating NUL. */
 void append_character(            /* append a character to a text         */
 #ifdef GCWINNT
                       char *text, /*   text to extend                     */
@@ -75,7 +76,7 @@ void append_character(            /* append a character to a text         */
 #endif
                       char c)     /*   character to add                   */
 {
-  int len;
+  int len; /* length before appending the character */
 
   len = strlen(text);
   text[len] = c;
@@ -119,11 +120,12 @@ up the day's weapon turns), "S" offers to sell the weapon he carries,
 Always returns 1.
 */
 #endif
+/* The weapon shop, driven by the player's state word (+0x27B). */
 int weapon_shop(void) /* weapon shop                          */
 {
   int n;
-  char name[30];
-  char gold[16];
+  char name[30]; /* display name of the weapon on offer */
+  char gold[16]; /* gold involved in the transaction or award */
 
   if (curplr->state == 50) {
     /* selling: waiting for the answer to the shopkeeper's offer */
@@ -327,6 +329,7 @@ back to the first one, are appended one by one to a 256-byte work
 buffer that is local to the function, and the address of that buffer
 is returned (the buffer does not outlive the call).
 */
+/* Reverses a text. */
 char *reverse_text(            /* reverse a text                       */
                    char *text) /*   text to reverse                    */
 #else
@@ -336,12 +339,13 @@ back to the first one, are appended one by one to a 256-byte work
 buffer that is local to the function, and the address of that buffer
 is returned (the buffer does not outlive the call).
 */
+/* Reverses a text. */
 char* reverse_text(            /* reverse a text                       */
                    char* text) /*   text to reverse                    */
 #endif
 {
   int i, len;
-  char buf[256];
+  char buf[256]; /* space for the reversed characters */
 
   buf[0] = 0;
   len = strlen(text);
@@ -380,9 +384,11 @@ reader at 2:9C59 is called; otherwise the screen is redrawn.  Returns 1
 except in the case above.
 */
 #endif
+/* Confirmation step of the player's statement to the press at the inn
+ * (message PRESSF, "Does that look ok?"). */
 int confirm_press_statement(void) /* confirm the press statement          */
 {
-  char name[100];
+  char name[100]; /* name printed with the statement */
 
   /* confirmation prompt of the press statement */
   usrptr->substt = 232;
@@ -473,9 +479,10 @@ With the flag already set the mood menu message is shown and the
 function returns 1.
 */
 #endif
+/* Build the player's statement to the press at the inn. */
 int build_press_statement(void) /* build the press statement            */
 {
-  char said[300];
+  char said[300]; /* text entered for the press statement */
 
   /* the mood menu of the press statement */
   usrptr->substt = 233;
@@ -560,9 +567,10 @@ menu (state 0x3B), or, in state 0xC5, to the jabber room.  Returns 1,
 except as noted.
 */
 #endif
+/* The statement to the press at the inn, first step (state 0xE7). */
 int press_statement_entry(void) /* press statement, first step          */
 {
-  char name[100];
+  char name[100]; /* character name shown on the press prompt */
 
   usrptr->substt = 231;
   set_menu_keys_for_state();
@@ -682,11 +690,12 @@ the result is written to the log through append_to_lognow_file and a separator
 line follows.
 */
 #endif
+/* Write the player's name and the day's line to the log. */
 STATIC void log_player_saying(void) /* log the player's saying              */
 {
-  char saying[300];
-  char line[300];
-  char path[80];
+  char saying[300]; /* selected saying for output */
+  char line[300]; /* one line of text being read or formatted */
+  char path[80]; /* pathname used for the file operation */
 
   sprintf(path, "RTSLORD%s\\GOODSAY.DAT", "");
   read_random_text_line(path, saying);
@@ -726,9 +735,10 @@ with +0x9B equal to 5, returns to menu state 0xCF with the state word
 cleared, anybody else to menu state 0x11A.  Returns 1 except as noted.
 */
 #endif
+/* The daily log screens (state 0x14). */
 int daily_log_screens(void) /* daily log screens                    */
 {
-  char path[80];
+  char path[80]; /* pathname used for the file operation */
 
   /* state 0x14: the daily log */
   usrptr->substt = 20;
@@ -833,11 +843,13 @@ advice for the player's level.  Returns 1, or the result of the fight
 routine started.
 */
 #endif
+/* The training master's hall (state 0xA8, the master's greeting, his
+ * question messages and the fight message). */
 int training_master_hall(void) /* training master                      */
 {
-  char name[100];
-  char amount[200];
-  char text[200];
+  char name[100]; /* name of the training master */
+  char amount[200]; /* amount entered or applied */
+  char text[200]; /* message text for the training encounter */
 
   /* state 0xA8: the training master's hall */
   usrptr->substt = 168;
@@ -1105,9 +1117,10 @@ D 2, H 3, L 4, S 5, M 6) and handed to fight_round_key_command, which casts it.
 Returns 1, except for the result of fight_round_key_command.
 */
 #endif
+/* The mystical skills menu of the training master (state 0xD4). */
 int mystical_skills_menu(void) /* mystical skills menu                 */
 {
-  int pick;
+  int pick; /* selected menu or table entry */
 
   usrptr->substt = 212;
   set_menu_keys_for_state();
@@ -1279,9 +1292,10 @@ when the gold at +0x6D falls short), "N" sends the player back to the bar
 (state 0xCF).  Returns 1, or 0 after a night's sleep.
 */
 #endif
+/* Renting a room from the bartender (state 0x88). */
 int rent_room_at_inn(void) /* rent a room at the inn               */
 {
-  long cost;
+  long cost; /* purchase or service cost */
 
   usrptr->substt = 136;
   set_menu_keys_for_state();
@@ -1361,6 +1375,8 @@ people and the bar's own folk.  Each one is answered with a short
 sarcastic line.  Returns 1 when the name was refused (the line has been
 shown), 0 when it is free to use.
 */
+/* Check the name a player types for his game name (state of the name
+ * prompt) against a list of names that may not be used. */
 char is_forbidden_game_name(void) /* is the typed name forbidden?         */
 #else
 /*
@@ -1371,6 +1387,8 @@ people and the bar's own folk.  Each one is answered with a short
 sarcastic line.  Returns 1 when the name was refused (the line has been
 shown), 0 when it is free to use.
 */
+/* Check the name a player types for his game name (state of the name
+ * prompt) against a list of names that may not be used. */
 int is_forbidden_game_name(void) /* is the typed name forbidden?         */
 #endif
 {
@@ -1500,12 +1518,13 @@ and (as a length byte and text) in the channel record, and confirms.
 Returns 1.
 */
 #endif
+/* The change of game name (state 0x97). */
 int confirm_name_change(void) /* confirm a change of game name        */
 {
 #ifdef GCWINNT
-  char name[176];
+  char name[176]; /* proposed character name */
 #else
-  char name[100];
+  char name[100]; /* proposed character name */
 #endif
 
   usrptr->substt = 151;
@@ -1554,6 +1573,7 @@ Gives the player experience: the amount is added to the long at +0x9E of
 the channel record and "You receive N experience!" is shown, with the
 figure written with commas.
 */
+/* Give the player experience. */
 STATIC void award_experience(          /* award experience points              */
 #else
 /*
@@ -1561,11 +1581,12 @@ Gives the player experience: the amount is added to the long at +0x9E of
 the channel record and "You receive N experience!" is shown, with the
 figure written with commas.
 */
+/* Give the player experience. */
 STATIC void award_experience(/* award experience points              */
 #endif
                              long exp) /*   experience to add */
 {
-  char text[14];
+  char text[14]; /* formatted experience award */
 
   chan_a->experience = chan_a->experience + exp;
   strcpy(text, format_with_commas(exp));
@@ -1585,10 +1606,11 @@ points at +0x48 of the channel record, which never fall below 1, and
 "YOU LOSE N HIT POINTS!" is shown, with the figure written with commas.
 */
 #endif
+/* Takes hit points off the player. */
 STATIC void lose_hit_points(         /* take hit points off the player       */
                             long hp) /*   hit points lost                    */
 {
-  char text[14];
+  char text[14]; /* formatted hit-point loss */
 
   chan_a->hit_points = chan_a->hit_points - (int)hp;
   if (chan_a->hit_points < 1) {
@@ -1615,9 +1637,10 @@ to the figure at +0x4E (presumably the maximum); songs 2 and 3 add 3 and
 song 4 adds 2 to the figure at +0x69.  Returns 1.
 */
 #endif
+/* The bard sings to a male player. */
 STATIC int bard_sings_song(void) /* the bard sings a song                */
 {
-  int pick;
+  int pick; /* selected menu or table entry */
 
 #ifdef GCWINNT
   pick = random(4) + 1;
@@ -1665,9 +1688,10 @@ at +0x69, verse 4 adds 1 to it and verse 5 adds 1 to the figure at
 +0x4E.  Returns 1.
 */
 #endif
+/* The bard sings one of the songs meant for either sex. */
 STATIC int bard_sings_unisex_song(void) /* the bard sings a song (SONGU) */
 {
-  int pick;
+  int pick; /* selected menu or table entry */
 
   /* pick one of the five verses at random */
 #ifdef GCWINNT
@@ -1719,9 +1743,10 @@ channel record, song 2 adds 3 to the figure at +0x69 and song 3 adds 1
 to it.
 */
 #endif
+/* The bard sings to a female player. */
 STATIC void bard_sings_female_song(void) /* the bard sings to a female player */
 {
-  int pick;
+  int pick; /* selected menu or table entry */
 
 #ifdef GCWINNT
   pick = random(3) + 1;
@@ -1775,16 +1800,17 @@ refreshed. The pointers to the current user are put back before
 returning.
 */
 #endif
+/* Write the secondary channel's player record back to disk. */
 void save_player_from_chan_b(void) /* write the player record back         */
 {
-  char path[80];
+  char path[80]; /* pathname used for the file operation */
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
-  long recsz;
-  long pos;
+  long recsz; /* record size in bytes */
+  long pos; /* byte offset of the secondary player's record */
 
   /* point at the current user's records */
   chan_a = chan_base_a + usrnum;
@@ -1878,9 +1904,10 @@ keys, where it returns whatever is left in the result register (the
 result of bard_flirt_menu in the first case).
 */
 #endif
+/* The bard's bar (state 0x16E). */
 int bard_menu(void) /* the bard's bar menu (state 0x16E)    */
 {
-  int pick;
+  int pick; /* selected menu or table entry */
 
   /* the state of the bard's bar */
   usrptr->substt = 366;
@@ -2078,6 +2105,8 @@ wedding is logged. Every answer ends back at the bar menu (substate
 0xCF) with the state at +0x27B cleared. Returns 1.
 */
 #endif
+/* The barmaid Violet's flirt menu, shown while the player stands at the bar
+ * (substate 0x13B). */
 int violet_flirt_menu(void) /* Violet's flirt menu (state 0x13B)    */
 {
   int pick;       /* which of three outcomes       */
@@ -2588,6 +2617,8 @@ cleared. The men's lines are written for a female player: the texts
 about the other party speak of him. Returns 1.
 */
 #endif
+/* The bard's flirt menu, shown while the player stands at the bar (substate
+ * 0x155). */
 int bard_flirt_menu(void) /* bard's flirt menu (state 0x155)      */
 {
   int pick;       /* which of three outcomes       */
@@ -3077,6 +3108,7 @@ confirmation question follows. Returns 1, or the result of that
 question.
 */
 #endif
+/* Ask for a new game name (substate 0x98). */
 int ask_new_game_name(void) /* ask for a new game name (state 0x98) */
 {
   int i;           /* account being compared        */
@@ -3175,6 +3207,7 @@ state 0x8F. Any other key is ignored. Returns 1, or the result of the
 name question.
 */
 #endif
+/* Pays for the new game name (substate 0x96). */
 int pay_for_name_change(void) /* pay for a new game name (state 0x96) */
 {
   char text[200]; /* the current name             */
@@ -3263,6 +3296,8 @@ otherwise. The kernel's current-user variables are restored at the end.
 Called by the code that puts a player into the room, with the arrival
 line.
 */
+/* Announces an action of the current player to everybody in the jabber room
+ * (state 0xC3). */
 void announce_jabber_arrival(           /* action line for the jabber room      */
                              char *fmt) /*   the words, with one %s */
 #else
@@ -3281,6 +3316,8 @@ otherwise. The kernel's current-user variables are restored at the end.
 Called by the code that puts a player into the room, with the arrival
 line.
 */
+/* Announces an action of the current player to everybody in the jabber room
+ * (state 0xC3). */
 void announce_jabber_arrival(/* action line for the jabber room      */
                              char* fmt) /*   the words, with one %s */
 #endif
@@ -3351,6 +3388,8 @@ returns 1 at once. After M or F the function at 3:8965 runs and its
 result is the return value.
 */
 #endif
+/* Ask a new player whether he or she is male or female (message GETSEX,
+ * state 0x28) and answers the choice. */
 int ask_player_sex(void) /* sex question for a new player        */
 {
   int pick;       /* which of five remarks         */
@@ -3479,6 +3518,8 @@ attacker's skill lets him creep in otherwise. N backs out to the inn
 menu. Returns 1, or the result of the fight routines.
 */
 #endif
+/* The inn: the player has picked a sleeping warrior to attack (state 0x9C)
+ * and is asked to confirm. */
 int confirm_inn_attack(void) /* confirm an attack at the inn         */
 {
   char pron[10]; /* "he" or "she", never used     */
@@ -3637,6 +3678,7 @@ configuration and reloads the player file; anything else prints "Option
 aborted". Returns 1, or what the editor's nested calls return.
 */
 #endif
+/* The sysop configuration editor (state 0xFF). */
 int sysop_config_editor(void) /* sysop configuration editor           */
 {
   long val;      /* the number the sysop typed    */
@@ -3831,6 +3873,8 @@ account); a missing file ends the game with a message.  The kernel's
 current-user variables are restored before returning.
 */
 #endif
+/* Read the record of the current player from another channel or from the
+ * file. */
 void read_player_record(void) /* read the player record               */
 {
   char path[80]; /* path of PLAYER.DAT            */
@@ -3915,6 +3959,8 @@ record (+0x108, +0x11C, +0x130, +0x144, +0x158), and the menu is shown
 again.
 */
 #endif
+/* The swear-patrol and word-stripping options of the sysop menu (state
+ * 0x100; the SYSOPMO screen). */
 int sysop_swear_editor(void) /* sysop swear options                   */
 {
   /* the first call: show the editor's menu */
@@ -4020,6 +4066,8 @@ and X leave (to the function at 4:6F74), any other key is an option
 letter that asks (NUMINPUT) for its value.
 */
 #endif
+/* The key options of the sysop menu (state 0x101; the SYSOPK screen), built
+ * like the swear options editor. */
 int sysop_keys_editor(void) /* sysop key options                     */
 {
   long val; /* the number the sysop typed    */
@@ -4114,10 +4162,11 @@ the end of step 2 the editor is entered again to show the new record.
 Each option letter matches a field of the screen of message 259.
 */
 #endif
+/* Handle operator commands that edit the selected player's record. */
 int sysop_player_editor(void) /* sysop player editor                  */
 {
 #ifdef GCWINNT
-  char work[40];
+  char work[40]; /* field text being entered or displayed in the editor */
 #endif
   long val; /* the number typed                  */
   int i;    /* account being looked at           */
@@ -4517,6 +4566,7 @@ level times 400 times half the level, and half of it is given back on Q
 or R.  L goes to the list of the inn's guests and S asks for a name.
 */
 #endif
+/* The look-for-a-warrior part of the inn (state 0x9A). */
 int inn_look_for_warrior(void) {
   char pron1[10];   /* "him", "her", "his" or "her"  */
   char pron2[10];   /* "he" or "she"                 */
@@ -4695,6 +4745,8 @@ the channel record its starting values, adds the account, deletes the
 account's mail file if it exists and goes on to ask the player's sex.
 */
 #endif
+/* The confirmation of starting a new character (state 0x27), shown after
+ * the name has been typed. */
 int confirm_new_character(void) {
   char path[76]; /* name of the mail file         */
 
@@ -4754,6 +4806,7 @@ gold gets an insult.  Y with enough takes the price, creeps up the
 stairs and goes on to the look-for-a-warrior step.  N ends the deal.
 */
 #endif
+/* The offer to creep up to a sleeping player's room (state 0x99). */
 int inn_creep_upstairs_offer(void) {
 #ifdef GCWINNT
   char unused[200];
@@ -4838,6 +4891,7 @@ is above zero.  N is turned down coldly.  Both end by going back to the
 inn menu (state 0xD2) with the pause message and the flags set.
 */
 #endif
+/* The old man's offer at the inn (state 0x125). */
 int old_man_inn_event(void) {
   char amount[20]; /* the gold, with commas         */
 
@@ -4924,6 +4978,7 @@ return to the inn menu (state 0xD2) follow.  A good outcome shows the
 mastery screen.
 */
 #endif
+/* The event of the Death Knight's court (state 0x12A). */
 int death_knight_court_event(void) {
   char good;      /* the coin toss: 1 or 0         */
   char word[20];  /* WISELY or POORLY              */
@@ -5081,11 +5136,12 @@ six guesses.  L walks away.  Every way out of the riddle ends in the
 same few lines that return to state 0xD2.
 */
 #endif
+/* The Master's riddle at the old man's window (state 0x130). */
 int old_man_number_test(void) {
 #ifdef GCWINNT
   long guess;  /* the number the player typed   */
   long number; /* the secret number, as a long  */
-  char numtxt[20];
+  char numtxt[20]; /* the secret number with commas */
   do { /* the secret number with commas */
 #else
   long guess;      /* the number the player typed   */
@@ -5361,6 +5417,7 @@ in the same few lines that return to state 0xD2.  The word "boy" or
 "girl" for the player's sex is kept for the S answer.
 */
 #endif
+/* The Thieves Guild's door (state 0x134). */
 int thieves_guild_entrance(void) {
 #ifdef GCWINNT
   char word[40]; /* "boy" or "girl"               */
@@ -5481,6 +5538,8 @@ a message describes the chosen way of life and the prompt state is set
 to 0x7D0.
 */
 #endif
+/* The childhood question that picks the player's class (state 0x7D0
+ * follows). */
 int choose_childhood_class(void) {
   /* the first call: ask what the player wants */
   if (curplr->draw_screen == 1) {
@@ -5567,11 +5626,12 @@ armour turns), "S" offers to sell the armour he wears, "B" asks which
 armour to buy and "Y" or "V" shows the armour list.  Always returns 1.
 */
 #endif
+/* The armour shop, driven by the player's state word (+0x27B). */
 int armour_shop(void) /* armour shop                          */
 {
   int n;
-  char name[30];
-  char gold[16];
+  char name[30]; /* display name of the armour on offer */
+  char gold[16]; /* gold involved in the transaction or award */
 
   if (curplr->state == 50) {
     /* selling: waiting for the answer to the girl's offer */
@@ -5773,6 +5833,7 @@ is not above the kid-mode age limit kept in the configuration record at
 menus use it to refuse the bolder options to a young user.  It reads no
 data of its own module, so it has no frame and loads no data segment.
 */
+/* Kid mode test. */
 char user_is_kid(void) /* kid mode test                         */
 #else
 /*
@@ -5782,6 +5843,7 @@ is not above the kid-mode age limit kept in the configuration record at
 menus use it to refuse the bolder options to a young user.  It reads no
 data of its own module, so it has no frame and loads no data segment.
 */
+/* Kid mode test. */
 int user_is_kid(void) /* kid mode test                         */
 #endif
 {
@@ -5847,6 +5909,7 @@ line and the reply state cleared; the target account (+0x277), which
 is borrowed for the sender, is put back.  Always returns 1.
 */
 #endif
+/* The answer to a piece of romantic mail. */
 int answer_romantic_mail(void) /* answer a piece of romantic mail     */
 {
   char pron[10];    /* a pronoun for the sender       */
@@ -6303,6 +6366,7 @@ channel record byte at +0xE8 is set to 5 and "romantic mail sent" is
 shown.  Always returns 1.
 */
 #endif
+/* Send the selected romantic action to its recipient as game mail. */
 int send_romantic_mail(void) /* mail the romantic act to the target  */
 {
   char text[400]; /* one line of the mail          */
@@ -6575,10 +6639,12 @@ send_romantic_mail, is called and its result returned; a refusal shows
 its line and the prompt.  Returns 1 in every other case.
 */
 #endif
+/* The romance menu, shown once the player has chosen a person (the account
+ * number is at +0x277 of the player record). */
 int romance_action_menu(void) /* romance menu for the chosen person   */
 {
 #ifdef GCWINNT
-  int result;
+  int result; /* outcome of the selected romantic action */
 
 #endif
   char pron[20]; /* pronoun, text of the sex      */
@@ -6731,12 +6797,13 @@ listed when present, and the last line names the class the player is
 interested in.
 */
 #endif
+/* Display the player's attributes and class skills. */
 void show_status_with_skills(void) /* show the status with skills          */
 {
   long val;
-  char gold[20], bank[20], f3[20], f4[20], f5[20], f6[20];
-  char name1[20], f7[20], name2[20], f8[20], f9[20], f10[20], f11[20];
-  char skill[300];
+  char gold[20], bank[20], f3[20], f4[20], f5[20], f6[20]; /* gold involved in the transaction or award */
+  char name1[20], f7[20], name2[20], f8[20], f9[20], f10[20], f11[20]; /* name shown with the player's status and skills */
+  char skill[300]; /* remaining or awarded class skill */
 
   /* the figures with thousands separators */
   val = chan_a->hit_points;
@@ -6884,6 +6951,7 @@ message and the inn menu (state 0xD2, +0x26A is 1, +0x3BA is 1).
 Always returns 1.
 */
 #endif
+/* The fairy glade (state 0x127), the healer's place in the forest. */
 int fairy_glade_blessing(void) /* the fairy glade                      */
 {
   int roll;     /* the die: 1 to 4 or 1 to 2     */
@@ -7071,6 +7139,7 @@ and V to +0x75, each with its own message.  Then the state is set to
 0x8F and the prompt is shown again.  Always returns 1.
 */
 #endif
+/* The brew seller (state 0x92). */
 int brew_menu(void) /* the brew seller                      */
 {
   if (curplr->draw_screen == 1) {
@@ -7143,10 +7212,11 @@ sent back to state 0x8F.  Otherwise twice the amount is taken from the
 gems and the brew seller's menu follows.
 */
 #endif
+/* How many gems to spend at the brew seller (state 0x91). */
 int ask_gems_for_brew(void) /* ask for the amount of gems           */
 {
 #ifdef GCWINNT
-  char work[200];
+  char work[200]; /* text buffer for the gem offer */
 #endif
   /* first call: ask for the amount */
   if (curplr->draw_screen == 1) {
@@ -7264,6 +7334,7 @@ leaves the function without setting a return value (the original has
 no return statement there).
 */
 #endif
+/* Handle the menu that leads into the Red Dragon encounter. */
 int red_dragon_lair_menu(void) /* the Red Dragon's lair                */
 {
   /* the lair is sub-state 0xFA */
@@ -7344,6 +7415,7 @@ file name in the text buffer at +0x201, sets the flag at +0x22B and
 hands the player over to the message text editor.  Always returns 1.
 */
 #endif
+/* The question "make an announcement?" (sub-state 0x70, prompt MAKEANN). */
 int ask_make_announcement(void) /* ask whether to make an announcement  */
 {
   char path[200]; /* the temporary file name       */
@@ -7410,6 +7482,7 @@ shows the opening page END and starts the story at 0x320, and any
 later call just returns to sub-state 0xD2.  Always returns 1.
 */
 #endif
+/* The ending story, shown one page at a time (sub-state 0xDA). */
 int ending_story_pages(void) /* the ending story, page by page       */
 {
   /* the story is sub-state 0xDA; the page is kept in +0x27B */
@@ -7559,6 +7632,7 @@ the count of accounts in DX across the page set-up; a store into an
 array element does not, and gives the original's bytes.
 */
 #endif
+/* Display the heroes list twenty names at a time. */
 void show_heroes_list(void) /* show the list of heroes              */
 {
 #ifdef GCWINNT
@@ -7575,8 +7649,8 @@ void show_heroes_list(void) /* show the list of heroes              */
   char kind[10], mark[10]; /* class colour and letter, flag */
   long bestval;            /* best figure so far            */
   int page[2];             /* [0] a zero, [1] heroes a page */
-  char tint[20], online[20], score_txt[20], gold_txt[20];
-  char name_txt[150], rank_txt[100], state_txt[20];
+  char tint[20], online[20], score_txt[20], gold_txt[20]; /* colour prefix used in the output */
+  char name_txt[150], rank_txt[100], state_txt[20]; /* character name as display text */
 #endif
 
 #ifdef GCWINNT
@@ -7910,9 +7984,10 @@ brew, B to the sleeper's room offer and C to the name change; Q and R
 return to sub-state 0xCF.
 */
 #endif
+/* The talk-to-the-patrons menu in the tavern (sub-state 0x8F). */
 int tavern_talk_menu(void) /* tavern talk menu                     */
 {
-  char who[200];
+  char who[200]; /* patron chosen for the conversation */
 
   /* the talk menu is sub-state 0x8F */
   usrptr->substt = 143;
@@ -8026,11 +8101,12 @@ work area.  The work area is finally appended to the log file by
 append_to_lognow_file, followed by a separator line (log_separator_line).
 */
 #endif
+/* Build a text from the sayings file and appends it to the log. */
 STATIC void log_bad_saying(void) /* log a saying                         */
 {
-  char saying[300];
-  char path[80];
-  char line[300];
+  char saying[300]; /* selected saying for output */
+  char path[80]; /* pathname used for the file operation */
+  char line[300]; /* one line of text being read or formatted */
 
   /* the sayings file of the data folder */
   sprintf(path, "RTSLORD%s\\BADSAY.DAT", "");
@@ -8056,6 +8132,7 @@ player: roll 1 and 4 give "Greetings.  How fare you, traveler?", 2 and
 3 and 5 give other remarks, and a roll outside 1 to 5 (which cannot
 happen) gives an error text.  Returns the text.
 */
+/* Choose a random greeting for a tavern patron. */
 char *random_greeting(void) /* a random greeting                    */
 #else
 /*
@@ -8064,10 +8141,11 @@ player: roll 1 and 4 give "Greetings.  How fare you, traveler?", 2 and
 3 and 5 give other remarks, and a roll outside 1 to 5 (which cannot
 happen) gives an error text.  Returns the text.
 */
+/* Choose a random greeting for a tavern patron. */
 char* random_greeting(void) /* a random greeting                    */
 #endif
 {
-  int roll;
+  int roll; /* random roll used to pick an outcome */
 
   /* one in five */
 #ifdef GCWINNT
@@ -8107,6 +8185,7 @@ Appends a text to a file.  Does nothing when the text is empty.  The
 file is opened for append when it exists and created otherwise.
 */
 #endif
+/* Append a text to a file. */
 void append_text_to_file(            /* append text to a file                */
 #ifdef GCWINNT
                          char *txt,  /*   the text                           */
@@ -8117,9 +8196,9 @@ void append_text_to_file(            /* append text to a file                */
 #endif
 {
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
 
   if (strlen(txt) >= 1) {
@@ -8152,6 +8231,7 @@ Appends a line to the log file LOGNOW.TXT in the data folder.
 Appends a line to the log file LOGNOW.TXT in the data folder.
 */
 #endif
+/* Append a line to the log file LOGNOW.TXT in the data folder. */
 void append_to_lognow_file(           /* add a line to the log file           */
 #ifdef GCWINNT
                            char *txt) /*   the text                           */
@@ -8159,7 +8239,7 @@ void append_to_lognow_file(           /* add a line to the log file           */
                            char* txt) /*   the text                           */
 #endif
 {
-  char path[80];
+  char path[80]; /* pathname used for the file operation */
 
   sprintf(path, "RTSLORD%s\\LOGNOW.TXT", "");
   append_text_to_file(txt, path);
@@ -8188,6 +8268,7 @@ before the subtraction is used instead.  Only the check in
 check_activation_code calls it, and the entered code must equal the result.
 */
 #endif
+/* Support validation of the first registration code. */
 STATIC unsigned long
 #ifdef GCWINNT
 first_activation_generator(              /* code expected for a serial number    */
@@ -8257,6 +8338,7 @@ steps (using characters 2 and 3).  Only the check in check_activation_code
 calls it.
 */
 #endif
+/* Support validation of the second registration code. */
 STATIC unsigned long
 #ifdef GCWINNT
 second_activation_generator(              /* second code for a serial number      */
@@ -8328,6 +8410,7 @@ caller's buffer, led by the colour code "`2".  If the file cannot be
 opened the player is told so and the buffer is left alone.
 */
 #endif
+/* Read one random line of a text file into a buffer. */
 void read_random_text_line(            /* read a random text line             */
 #ifdef GCWINNT
                            char *path, /*   name of the text file */
@@ -8339,11 +8422,11 @@ void read_random_text_line(            /* read a random text line             */
                                line_buf) /*   buffer for the line (500 bytes) */
 {
 #ifdef GCWINNT
-  FILE *fp;
+  FILE *fp; /* open stream for this operation */
 #else
-  FILE* fp;
+  FILE* fp; /* open stream for this operation */
 #endif
-  long count = 0;
+  long count = 0; /* number of matching entries */
   long i;
   char tmp[500];
 
@@ -8395,9 +8478,10 @@ visit from an old man at the lessons that teach a new skill.  A class
 that has reached the top (more than 0x27 lessons) is told so.
 */
 #endif
+/* Raises the current player's class skill by one lesson. */
 void raise_class_skill(void) {
-  long quot;
-  long left;
+  long quot; /* number of completed four-lesson groups */
+  long left; /* lessons until the next daily use */
 
   prf("\n");
   /* all three classes at the top: nothing left to raise */
@@ -8669,6 +8753,7 @@ Copies a file byte by byte.  If the source cannot be opened or the copy
 cannot be created the player is told so and nothing is copied.
 */
 #endif
+/* Copy a file byte by byte. */
 void copy_file(                /* copy a file                         */
 #ifdef GCWINNT
                char *src_path, /*   name of the file to copy           */
@@ -8679,13 +8764,13 @@ void copy_file(                /* copy a file                         */
 #endif
 {
 #ifdef GCWINNT
-  FILE *in;
-  FILE *out;
+  FILE *in; /* stream opened on the source file */
+  FILE *out; /* stream opened on the destination file */
 #else
-  FILE* in;
-  FILE* out;
+  FILE* in; /* stream opened on the source file */
+  FILE* out; /* stream opened on the destination file */
 #endif
-  char buf[500];
+  char buf[500]; /* block being copied between streams */
 
   in = fopen(src_path, "rb");
   if (in == NULL) {
@@ -8721,6 +8806,7 @@ opened for appending and the source for reading, and the player is told
 if either fails.
 */
 #endif
+/* Append one file to another, byte by byte. */
 void append_file(                /* append a file                       */
 #ifdef GCWINNT
                  char *dst_path, /*   name of the file to append to      */
@@ -8731,13 +8817,13 @@ void append_file(                /* append a file                       */
 #endif
 {
 #ifdef GCWINNT
-  FILE *out;
-  FILE *in;
+  FILE *out; /* stream positioned at the end of the destination */
+  FILE *in; /* stream opened for the bytes being appended */
 #else
-  FILE* out;
-  FILE* in;
+  FILE* out; /* stream positioned at the end of the destination */
+  FILE* in; /* stream opened for the bytes being appended */
 #endif
-  char buf[500];
+  char buf[500]; /* block copied from the input stream */
 
   if (file_exists(dst_path) == 0) {
     copy_file(src_path, dst_path);
@@ -8777,6 +8863,7 @@ line).  Each line goes through the colour-code translator before it is
 printed.
 */
 #endif
+/* Display the registration confirmation screen. */
 STATIC void show_game_registered(void) /* "game is now registered" screen */
 {
   prf(colour_to_ansi_buf1("\n  `%**  `0THE GAME IS NOW REGISTERED.  `%**\n\n"));
@@ -8815,12 +8902,13 @@ takes one off a counter, 9 adds five to it and 10 asks for a key press
 in sub-state 0x10B. Any other roll shows the pause message.
 */
 #endif
+/* A random event in the forest (the EVE messages). */
 void random_forest_event(void) /* random event in the forest            */
 {
-  int roll;
-  long amount;
-  char name[100];
-  char text[16];
+  int roll; /* random roll used to pick an outcome */
+  long amount; /* amount entered or applied */
+  char name[100]; /* display name used in the forest encounter */
+  char text[16]; /* message text for the selected event */
 
   /* pick the event, 1 to 10 */
 #ifdef GCWINNT
@@ -8938,6 +9026,7 @@ identical empty-string literals compare equal, so in this build it
 does), the second generator's code is tried the same way.  Returns 1
 for an accepted code and 0 for a wrong one.
 */
+/* Check the configured registration code and update activation status. */
 char check_activation_code(           /* is this activation code right?       */
                            long code) /*   the code the sysop entered         */
 #else
@@ -8949,6 +9038,7 @@ identical empty-string literals compare equal, so in this build it
 does), the second generator's code is tried the same way.  Returns 1
 for an accepted code and 0 for a wrong one.
 */
+/* Check the configured registration code and update activation status. */
 int check_activation_code(           /* is this activation code right?       */
                           long code) /*   the code the sysop entered         */
 #endif
@@ -8995,6 +9085,7 @@ done, 1 when the ring cannot be allocated, 2 when the file cannot be
 opened and 3 when the positioning fails (the file stays open then, and
 the ring is not freed).
 */
+/* Keeps only the last keep lines of a text file. */
 int trim_file_to_last_lines(            /* trim a text file to its last lines   */
                             char *path, /*   name of the text file */
                             int keep)   /*   how many lines to keep             */
@@ -9011,23 +9102,24 @@ done, 1 when the ring cannot be allocated, 2 when the file cannot be
 opened and 3 when the positioning fails (the file stays open then, and
 the ring is not freed).
 */
+/* Keeps only the last keep lines of a text file. */
 int trim_file_to_last_lines(/* trim a text file to its last lines   */
                             char* path, /*   name of the text file */
                             int keep) /*   how many lines to keep             */
 #endif
 {
 #ifdef GCWINNT
-  FILE *fp;
-  FILE *out;
+  FILE *fp; /* open stream for this operation */
+  FILE *out; /* temporary output stream for the retained lines */
   unsigned long idx;
-  long *table;
+  long *table; /* offsets used to find the start of the retained lines */
 #else
-  FILE* fp;
-  FILE* out;
+  FILE* fp; /* open stream for this operation */
+  FILE* out; /* temporary output stream for the retained lines */
   unsigned idx;
-  long* table;
+  long* table; /* offsets used to find the start of the retained lines */
 #endif
-  unsigned long lines;
+  unsigned long lines; /* number of text lines */
   int c;
 
   /* one more position than lines asked for */
@@ -9133,6 +9225,8 @@ by path.  The print buffer is cleared at the end.  (The test for
 position 4 inside the loop can never hold, as the loop starts at 5.)
 */
 #endif
+/* Write the text built up in the print buffer to a file, one line at a
+ * time. */
 void save_print_buffer_to_file(/* save the print buffer to a file      */
 #ifdef GCWINNT
                                char *
@@ -9145,7 +9239,7 @@ void save_print_buffer_to_file(/* save the print buffer to a file      */
 #endif
 {
   int i;
-  char line[500];
+  char line[500]; /* one line of text being read or formatted */
 
   /* the text to save is the print buffer itself */
   pbuf = prfbuf;
@@ -9172,6 +9266,7 @@ Shows one of seven gory finishing blows, picked at random, that the
 player deals to an enemy.  foe_name is the enemy's name and weapon the
 player's weapon, which some of the texts name.
 */
+/* Print the graphic description of the winning fighter's finishing blow. */
 void show_gory_finishing_blow(                /* player's winning move, in words      */
                               char *foe_name, /*   the enemy's name */
                               char *weapon)   /*   the player's weapon   */
@@ -9181,12 +9276,13 @@ Shows one of seven gory finishing blows, picked at random, that the
 player deals to an enemy.  foe_name is the enemy's name and weapon the
 player's weapon, which some of the texts name.
 */
+/* Print the graphic description of the winning fighter's finishing blow. */
 void show_gory_finishing_blow(/* player's winning move, in words      */
                               char* foe_name, /*   the enemy's name */
                               char* weapon)   /*   the player's weapon   */
 #endif
 {
-  char roll;
+  char roll; /* random roll used to pick an outcome */
 
 #ifdef GCWINNT
   roll = random(7) + 1;
@@ -9283,6 +9379,7 @@ Shows one of five cunning finishing moves, picked at random, that the
 player uses on an enemy.  foe_name is the enemy's name and weapon the
 player's weapon, which one of the texts names.
 */
+/* Print the alternate description of the winning fighter's finishing move. */
 void show_cunning_finishing_move(                /* player's winning move, in words      */
                                  char *foe_name, /*   the enemy's name */
                                  char *weapon)   /*   the player's weapon   */
@@ -9292,12 +9389,13 @@ Shows one of five cunning finishing moves, picked at random, that the
 player uses on an enemy.  foe_name is the enemy's name and weapon the
 player's weapon, which one of the texts names.
 */
+/* Print the alternate description of the winning fighter's finishing move. */
 void show_cunning_finishing_move(/* player's winning move, in words      */
                                  char* foe_name, /*   the enemy's name */
                                  char* weapon)   /*   the player's weapon   */
 #endif
 {
-  char roll;
+  char roll; /* random roll used to pick an outcome */
 
 #ifdef GCWINNT
   roll = random(5) + 1;
@@ -9397,6 +9495,7 @@ the text (replace_word_in_text takes the word out when the
 replacement is empty).
 */
 #endif
+/* Cleans a line of text typed by a player, in place. */
 void clean_player_text(           /* clean a line of text                 */
 #ifdef GCWINNT
                        char *txt) /*   the text, changed in place         */
@@ -9405,7 +9504,7 @@ void clean_player_text(           /* clean a line of text                 */
 #endif
 {
   int i;
-  char line[500];
+  char line[500]; /* one line of text being read or formatted */
 
   strcpy(line, "");
   /* keep the printable characters and the colour codes */
@@ -9482,6 +9581,8 @@ hit_points and exp_needed (long) and in hp_gain, str_gain and def_gain
 training_master_hall with the level of the player as master_num.
 */
 #endif
+/* Fill in the details of one of the twelve masters, picked by master_num (1
+ * to 12). */
 STATIC void
 get_master_details(                   /* fill in a master's details           */
                    int master_num,    /*   the master, 1 to 12                */
@@ -9662,6 +9763,7 @@ occurs.  When the first letter of the match is in capitals (below "a")
 the first letter of repl is made a capital.  Works on copies of 500
 and 200 characters, so a longer text overflows them.
 */
+/* Replace a matched word in the supplied text buffer. */
 void replace_word_in_text(                /* replace a word in a text             */
                           char *find_str, /*   the word to find */
                           char *repl,     /*   what to put in its place           */
@@ -9674,6 +9776,7 @@ occurs.  When the first letter of the match is in capitals (below "a")
 the first letter of repl is made a capital.  Works on copies of 500
 and 200 characters, so a longer text overflows them.
 */
+/* Replace a matched word in the supplied text buffer. */
 void replace_word_in_text(/* replace a word in a text             */
                           char* find_str, /*   the word to find */
                           char* repl, /*   what to put in its place           */
@@ -9683,9 +9786,9 @@ void replace_word_in_text(/* replace a word in a text             */
   int i;
   int j;
   int k;
-  char out[500];
-  char find_up[200];
-  char text_up[500];
+  char out[500]; /* rebuilt text containing the replacement */
+  char find_up[200]; /* uppercase search term used for matching */
+  char text_up[500]; /* uppercase copy used for matching */
 
 again:
   /* upper case copies for the search */
@@ -9769,6 +9872,7 @@ word is replaced through replace_word_in_text by the word that follows it
 in this list.  The text is changed in place.
 */
 #endif
+/* Apply configured word substitutions to player-entered text. */
 void filter_rude_words(           /* clean and tone down typed text       */
 #ifdef GCWINNT
                        char *txt) /*   the text, changed in place         */
