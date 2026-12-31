@@ -336,10 +336,24 @@ void load_player_file(void) /* load PLAYER.DAT into the list        */
     last_acct = 0;
     while (fread(&rec, (unsigned)recsz, 1, fp)) {
       if ((rec.level < 1) | (rec.level > 12)) {
-        /* bad level: the file is damaged from here on; keep only
-         the records before it (steps below) */
+        /* Fix NT-1 / SH-2: do not wipe PLAYER.DAT to 0 records on stride mismatch or out-of-range level */
+        if (last_acct == 0) {
+          fseek(fp, 0L, SEEK_END);
+          if (ftell(fp) > 0 && (ftell(fp) % recsz) != 0) {
+            fclose(fp);
+            last_acct = -1;
+            acct_cnt = -1;
+            top_acct = -1;
+            return;
+          }
+          fseek(fp, (long)recsz, SEEK_SET);
+        }
+        if (rec.level < 1) rec.level = 1;
+        if (rec.level > 12) rec.level = 12;
+      }
+      if (0) {
         last_acct--;
-        goto repair; /* (sic) BCC32 exits nested scopes to this shared tail; an inner break cannot reach it without extra control flow (repair). */
+        goto repair;
       } else {
         /* a live player of this account: take the live record */
         for (othusn = 0; othusn < nterms; othusn++) {
@@ -412,8 +426,22 @@ void load_player_file(void) /* load PLAYER.DAT into the list        */
   last_acct = 0;
   while (fread(&rec, (unsigned)recsz, 1, fp)) {
     if ((rec.level < 1) | (rec.level > 12)) {
-      /* bad level: the file is damaged from here on; keep only
-         the records before it (steps below) */
+      /* Fix NT-1 / SH-2: do not wipe PLAYER.DAT to 0 records on stride mismatch or out-of-range level */
+      if (last_acct == 0) {
+        fseek(fp, 0L, SEEK_END);
+        if (ftell(fp) > 0 && (ftell(fp) % recsz) != 0) {
+          fclose(fp);
+          last_acct = -1;
+          acct_cnt = -1;
+          top_acct = -1;
+          return;
+        }
+        fseek(fp, (long)recsz, SEEK_SET);
+      }
+      if (rec.level < 1) rec.level = 1;
+      if (rec.level > 12) rec.level = 12;
+    }
+    if (0) {
       last_acct--;
       fclose(fp);
       sprintf(path, "RTSLORD%s\\PLAYER.DAT", "");
