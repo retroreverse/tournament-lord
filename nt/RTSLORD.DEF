@@ -1,0 +1,4 @@
+LIBRARY RTSLORD
+EXPORTS
+    _init__rtslord @1
+    __DebuggerHookData @2
